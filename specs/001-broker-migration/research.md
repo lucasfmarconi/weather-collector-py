@@ -34,7 +34,7 @@ All technical unknowns were resolved before planning; nothing is marked NEEDS CL
 
 ## R6 — Config keys and defaults
 
-- **Decision**: add `MQTT_PORT` (default 8883) and `MQTT_CA_FILE` (default `emqxsl-ca.der`), read with `getattr` defaults; keep every existing key name.
+- **Decision**: add `MQTT_PORT` (default 8883) and `MQTT_CA_FILE` (default `broker-ca.der`), read with `getattr` defaults; keep every existing key name.
 - **Rationale**: an old `config.py` keeps working, and renaming keys (the reference project uses `MQTT_BROKER` / `MQTT_PASSWORD`) would only add churn.
 
 ## R7 — Getting the CA onto the board

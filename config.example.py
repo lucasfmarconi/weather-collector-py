@@ -10,7 +10,7 @@ MQTT_PORT = 8883  # optional, default 8883
 MQTT_USER = "<mqtt-user-for-this-board>"
 MQTT_PASS = "<mqtt-password-for-this-board>"
 MQTT_CLIENT_ID = "<unique-client-id>"  # must differ from every other client on the broker
-MQTT_CA_FILE = "emqxsl-ca.der"  # optional, DER file uploaded next to main.py
+MQTT_CA_FILE = "broker-ca.der"  # optional, DER file uploaded next to main.py
 
 # Topics
 MQTT_TOPIC_PUB = "<base-topic-for-readings-and-status>"  # e.g. sensors/air-sensors

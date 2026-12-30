@@ -13,7 +13,7 @@ There is no database. The "data" is the board's configuration, the CA file, the 
 | `MQTT_USER` | str | yes | | dedicated to this board, not shared with the mulberry sensor |
 | `MQTT_PASS` | str | yes | | existing |
 | `MQTT_CLIENT_ID` | str | yes | | must differ from every other client on the broker (currently `ESP32_Weather_Collector`) |
-| `MQTT_CA_FILE` | str | no | `emqxsl-ca.der` | **new**; DER file on the board's flash |
+| `MQTT_CA_FILE` | str | no | `broker-ca.der` | **new**; DER file on the board's flash |
 | `MQTT_TOPIC_PUB` | str | yes | | base for published topics (currently `sensors/air-sensors`) |
 | `MQTT_TOPIC_DEVICES_SUB` | str | yes | | base for control (currently `devices/air-sensors`) |
 | `LOOP_TIME` | int (s) | yes | | existing, unchanged |

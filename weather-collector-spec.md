@@ -122,7 +122,7 @@ Point the weather collector at a broker that keeps working after 2026-12-31, wit
 |---|---|
 | Host | `<EMQX_DEPLOYMENT_HOST>` (the same host as in the mulberry sensor's `config.py`; copy it from there or from the EMQX Cloud console) |
 | Port | `8883` (MQTT over TLS) |
-| TLS CA | DigiCert Global Root G2, the EMQX Cloud CA. Reuse the file from the reference project (`emqxsl-ca.der`, gitignored there) or download the CA from the EMQX Cloud console and convert it: `openssl x509 -in emqxsl-ca.crt -outform der -out emqxsl-ca.der`. Default `MQTT_CA_FILE = "emqxsl-ca.der"` |
+| TLS CA | DigiCert Global Root G2, the EMQX Cloud CA. Reuse the file from the reference project (`emqxsl-ca.der`, gitignored there) or download the CA from the EMQX Cloud console and convert it: `openssl x509 -in emqxsl-ca.crt -outform der -out emqxsl-ca.der`. Default `MQTT_CA_FILE = "broker-ca.der"` (changed from `emqxsl-ca.der` on 2026-12-30) |
 | Auth | A **new** username/password for this board, created in the EMQX Cloud console (Access Control / Authentication). Do not reuse the mulberry sensor's credentials. Stored only in `config.py` as `<MQTT_USER>` / `<MQTT_PASS>` |
 | Client id | `<MQTT_CLIENT_ID>`: must differ from the mulberry sensor's client id (`higrow-01` in its template), or the broker will disconnect one board whenever the other connects |
 | Topics | Keep this board's current `MQTT_TOPIC_PUB` / `MQTT_TOPIC_DEVICES_SUB`. They do not overlap the mulberry sensor's `watering/...` base in the reference template; confirm against both real `config.py` files |

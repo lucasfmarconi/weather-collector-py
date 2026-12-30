@@ -42,7 +42,7 @@ LOOP_TIME = config.LOOP_TIME
 DHT11_WAIT_TIME = config.DHT11_WAIT_TIME
 TZ_OFFSET = -3 * 3600  # UTC-3 Brasília / São Paulo
 MQTT_PORT = getattr(config, "MQTT_PORT", 8883)
-MQTT_CA_FILE = getattr(config, "MQTT_CA_FILE", "emqxsl-ca.der")
+MQTT_CA_FILE = getattr(config, "MQTT_CA_FILE", "broker-ca.der")
 # endregion
 
 def blink_led():

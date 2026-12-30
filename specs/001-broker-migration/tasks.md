@@ -37,7 +37,7 @@ description: "Task list for the broker migration"
 
 **Purpose**: configuration and deploy plumbing every story needs
 
-- [x] T005 In `main.py`, `import calc` and read the optional settings with `getattr(config, KEY, default)`: `MQTT_PORT` default 8883 and `MQTT_CA_FILE` default `emqxsl-ca.der`, per `data-model.md` Broker connection settings (`MQTT_PORT`, `MQTT_CA_FILE`) and `contracts/config.md`. Keep every existing key name
+- [x] T005 In `main.py`, `import calc` and read the optional settings with `getattr(config, KEY, default)`: `MQTT_PORT` default 8883 and `MQTT_CA_FILE` default `broker-ca.der`, per `data-model.md` Broker connection settings (`MQTT_PORT`, `MQTT_CA_FILE`) and `contracts/config.md`. Keep every existing key name
 - [x] T006 [P] In `deploy.sh`, upload `calc.py` and the CA file(s) matching `*.der` in the project root with `ampy put`, and print a warning (not an error) if no `.der` exists. Keep the single-file mode (`./deploy.sh <file>`) working
 
 **Checkpoint**: config defaults and deploy are ready; story work can start.

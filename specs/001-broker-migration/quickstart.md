@@ -5,7 +5,7 @@ Run these on the bench before relying on the board. Section references are to [s
 ## Prerequisites
 
 - EMQX Cloud console: a new user for this board, a client id different from the mulberry sensor's, and the deployment host.
-- CA file `emqxsl-ca.der` in the project root (copy from `watering-control-py` or convert from the console download).
+- The broker's CA as a `.der` file in the project root, named as `MQTT_CA_FILE` says (default `broker-ca.der`). Copy it from `watering-control-py` or convert the console download.
 - `config.py` filled in from `config.example.py` (new host, port 8883, new credentials, `MQTT_CA_FILE`).
 - A way to see the new broker: MQTTX, or `mosquitto_sub` with the CA (`--cafile` takes PEM/CRT) subscribed to `sensors/air-sensors/#` with the board's or an admin user.
 - Serial monitor on the board (`screen /dev/cu.usbserial-0001 115200`; close it before running `ampy`).
@@ -53,7 +53,7 @@ Set `MQTT_SERVER` to a different name that resolves to the same broker (or its I
 
 ## 7. Missing CA file
 
-Remove the `.der` file from the board (`ampy rm emqxsl-ca.der`), reset. Expect a clear "CA file" error and retries, with no unverified connection. Redeploy the file.
+Remove the `.der` file from the board (`ampy rm <your CA file name>`), reset. Expect a clear "CA file" error and retries, with no unverified connection. Redeploy the file.
 
 ## 8. Unreachable broker (SC-005)
 

@@ -37,7 +37,7 @@ Copy `config.example.py` to `config.py` in the project root (it is git-ignored) 
 | `MQTT_PORT` | Optional, default `8883` (MQTT over TLS) |
 | `MQTT_USER`, `MQTT_PASS` | Credentials for this board, not shared with other devices |
 | `MQTT_CLIENT_ID` | Must be unique on the broker, or two clients keep disconnecting each other |
-| `MQTT_CA_FILE` | Optional, default `emqxsl-ca.der`; CA certificate file on the board ([TLS](#tls-and-the-ca-file)) |
+| `MQTT_CA_FILE` | Optional, default `broker-ca.der`; CA certificate file on the board ([TLS](#tls-and-the-ca-file)) |
 | `MQTT_TOPIC_PUB` | Base topic for published data and status (e.g. `sensors/air-sensors`) |
 | `MQTT_TOPIC_DEVICES_SUB` | Base topic for control (e.g. `devices/air-sensors`); the board subscribes to `<MQTT_TOPIC_DEVICES_SUB>/control/#` |
 | `LOOP_TIME` | Seconds to sleep at the end of each main-loop iteration |
@@ -52,9 +52,9 @@ The board verifies the broker's certificate and never connects without doing so.
 1. Get the CA certificate for your broker. For EMQX Cloud, download it from the deployment's overview page in the EMQX Cloud console (it is DigiCert Global Root G2).
 2. The board needs it in DER format. If you have PEM/CRT, convert it:
    ```sh
-   openssl x509 -in emqxsl-ca.crt -outform der -out emqxsl-ca.der
+   openssl x509 -in ca.crt -outform der -out broker-ca.der
    ```
-3. Put the `.der` file in the project root and set `MQTT_CA_FILE` to its name (default `emqxsl-ca.der`). `./deploy.sh` uploads every `*.der` in the project root. CA files (`*.der`, `*.crt`, `*.pem`) are git-ignored.
+3. Put the `.der` file in the project root and set `MQTT_CA_FILE` to its name (default `broker-ca.der`; any other name works if you set it in `config.py`). `./deploy.sh` uploads every `*.der` in the project root. CA files (`*.der`, `*.crt`, `*.pem`) are git-ignored.
 
 > **EMQX Cloud Serverless idle rule:** a deployment with no client connected for 30 days is stopped, and deleted 30 days after that. A board that connects regularly keeps it alive.
 

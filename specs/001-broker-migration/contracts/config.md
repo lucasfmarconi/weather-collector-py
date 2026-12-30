@@ -11,7 +11,7 @@
 | `MQTT_PORT` | no | `8883` | MQTT over TLS |
 | `MQTT_USER`, `MQTT_PASS` | yes | | this board's broker credentials |
 | `MQTT_CLIENT_ID` | yes | | unique per client |
-| `MQTT_CA_FILE` | no | `emqxsl-ca.der` | DER CA file name on the board |
+| `MQTT_CA_FILE` | no | `broker-ca.der` | DER CA file name on the board |
 | `MQTT_TOPIC_PUB` | yes | | base topic for published data and status |
 | `MQTT_TOPIC_DEVICES_SUB` | yes | | base topic for control |
 | `LOOP_TIME`, `DHT11_WAIT_TIME` | yes | | seconds, as today |
