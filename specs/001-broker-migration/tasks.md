@@ -26,9 +26,9 @@ description: "Task list for the broker migration"
 
 **Purpose**: repository hygiene and local inputs
 
-- [ ] T001 [P] Add `*.der`, `*.crt`, `*.pem` and `__pycache__/` to `.gitignore` (keep `config.py` and `umqtt/simple.py`)
-- [ ] T002 [P] Create `config.example.py` listing every key from `contracts/config.md` with placeholder values only (no real host, user, password or client id of another board)
-- [ ] T003 Place the CA file `emqxsl-ca.der` in the project root, copied from `../watering-control-py/emqxsl-ca.der` or converted from the EMQX console download with `openssl x509 -in emqxsl-ca.crt -outform der -out emqxsl-ca.der`. Local only: it must not show in `git status` after T001
+- [x] T001 [P] Add `*.der`, `*.crt`, `*.pem` and `__pycache__/` to `.gitignore` (keep `config.py` and `umqtt/simple.py`)
+- [x] T002 [P] Create `config.example.py` listing every key from `contracts/config.md` with placeholder values only (no real host, user, password or client id of another board)
+- [x] T003 Place the CA file `emqxsl-ca.der` in the project root, copied from `../watering-control-py/emqxsl-ca.der` or converted from the EMQX console download with `openssl x509 -in emqxsl-ca.crt -outform der -out emqxsl-ca.der`. Local only: it must not show in `git status` after T001
 - [x] T004 `calc.py` (`retry_delay`, `clock_is_set`) and `tests/test_calc.py` exist and pass: `python3 -m unittest discover -s tests`
 
 ---
@@ -37,8 +37,8 @@ description: "Task list for the broker migration"
 
 **Purpose**: configuration and deploy plumbing every story needs
 
-- [ ] T005 In `main.py`, `import calc` and read the optional settings with `getattr(config, KEY, default)`: `MQTT_PORT` default 8883 and `MQTT_CA_FILE` default `emqxsl-ca.der`, per `data-model.md` Broker connection settings (`MQTT_PORT`, `MQTT_CA_FILE`) and `contracts/config.md`. Keep every existing key name
-- [ ] T006 [P] In `deploy.sh`, upload `calc.py` and the CA file(s) matching `*.der` in the project root with `ampy put`, and print a warning (not an error) if no `.der` exists. Keep the single-file mode (`./deploy.sh <file>`) working
+- [x] T005 In `main.py`, `import calc` and read the optional settings with `getattr(config, KEY, default)`: `MQTT_PORT` default 8883 and `MQTT_CA_FILE` default `emqxsl-ca.der`, per `data-model.md` Broker connection settings (`MQTT_PORT`, `MQTT_CA_FILE`) and `contracts/config.md`. Keep every existing key name
+- [x] T006 [P] In `deploy.sh`, upload `calc.py` and the CA file(s) matching `*.der` in the project root with `ampy put`, and print a warning (not an error) if no `.der` exists. Keep the single-file mode (`./deploy.sh <file>`) working
 
 **Checkpoint**: config defaults and deploy are ready; story work can start.
 
@@ -50,8 +50,8 @@ description: "Task list for the broker migration"
 
 **Independent Test**: `quickstart.md` steps 2, 3 and 4 (readings, retained `online`, `blink` control message) on the EMQX broker. Requires US2's verification code before it is deployed.
 
-- [ ] T007 [US1] In `main.py` `connect_to_mqtt_broker()`, pass `port=MQTT_PORT` to `MQTTClient` (`data-model.md` Broker connection settings, `MQTT_PORT`)
-- [ ] T008 [US1] Review `main.py` publish and subscribe code against `contracts/mqtt-topics.md`: topics, retained flags, payload formats, last-will text and the `<sub>/control/#` subscription must be unchanged (FR-008). Change nothing; if a difference is found, stop and report it
+- [x] T007 [US1] In `main.py` `connect_to_mqtt_broker()`, pass `port=MQTT_PORT` to `MQTTClient` (`data-model.md` Broker connection settings, `MQTT_PORT`)
+- [x] T008 [US1] Review `main.py` publish and subscribe code against `contracts/mqtt-topics.md`: topics, retained flags, payload formats, last-will text and the `<sub>/control/#` subscription must be unchanged (FR-008). Change nothing; if a difference is found, stop and report it
 
 ---
 
@@ -61,10 +61,10 @@ description: "Task list for the broker migration"
 
 **Independent Test**: `quickstart.md` steps 5 (wrong CA), 6 (wrong hostname) and 7 (missing CA file), plus the happy path with the right CA.
 
-- [ ] T009 [P] [US2] In `boot.py`, wrap `ntptime.settime()` in `try/except`, retry up to 5 times 3 s apart, print the outcome and never raise, so a failed sync no longer stops boot (FR-004)
-- [ ] T010 [US2] In `main.py`, add `ensure_clock()` that returns True if `calc.clock_is_set(time.gmtime()[0])`, otherwise tries `ntptime.settime()` once inside `try/except` and re-checks; it must never raise
-- [ ] T011 [US2] In `main.py` `connect_to_mqtt_broker()`, build the context with `load_verify_locations(cadata=<bytes read from MQTT_CA_FILE>)` and `verify_mode = ssl.CERT_REQUIRED`; remove `ssl.CERT_NONE`. If the CA file is missing, raise a clear error naming the file instead of connecting (FR-001, FR-002, constitution III)
-- [ ] T012 [US2] In `main.py`, call `ensure_clock()` before the TLS connect and skip the attempt when it returns False, showing "Syncing clock..." through the existing guarded LCD helpers (`lcd is None` must stay safe)
+- [x] T009 [P] [US2] In `boot.py`, wrap `ntptime.settime()` in `try/except`, retry up to 5 times 3 s apart, print the outcome and never raise, so a failed sync no longer stops boot (FR-004)
+- [x] T010 [US2] In `main.py`, add `ensure_clock()` that returns True if `calc.clock_is_set(time.gmtime()[0])`, otherwise tries `ntptime.settime()` once inside `try/except` and re-checks; it must never raise
+- [x] T011 [US2] In `main.py` `connect_to_mqtt_broker()`, build the context with `load_verify_locations(cadata=<bytes read from MQTT_CA_FILE>)` and `verify_mode = ssl.CERT_REQUIRED`; remove `ssl.CERT_NONE`. If the CA file is missing, raise a clear error naming the file instead of connecting (FR-001, FR-002, constitution III)
+- [x] T012 [US2] In `main.py`, call `ensure_clock()` before the TLS connect and skip the attempt when it returns False, showing "Syncing clock..." through the existing guarded LCD helpers (`lcd is None` must stay safe)
 
 **Checkpoint**: US1 and US2 together are the deployable MVP.
 
@@ -76,10 +76,10 @@ description: "Task list for the broker migration"
 
 **Independent Test**: follow the README from a clean checkout plus `config.example.py`; `quickstart.md` step 10 finds no hostnames or credentials.
 
-- [ ] T013 [US3] In `README.md`, update the configuration table (add `MQTT_PORT`, `MQTT_CA_FILE`, point to `config.example.py`), replace the topic examples with the real values `sensors/air-sensors` and `devices/air-sensors`, and document `calc.py`, `tests/` and the `.der` file in the file table
-- [ ] T014 [US3] In `README.md`, add a TLS section: how to get the CA for the chosen broker, the PEM to DER conversion command, the 30-day idle rule of EMQX Cloud Serverless (FR-007)
-- [ ] T015 [US3] In `README.md`, add the migration checklist from FR-009 (back up config, create a dedicated user with an ACL limited to this board's topics, copy retained control messages from the old broker, deploy config and CA, verify, re-point Telegraf), and a pointer to `specs/001-broker-migration/quickstart.md` as the manual test checklist plus the host test command
-- [ ] T016 [US3] Run the `quickstart.md` step 10 `git grep` and `git status --short`; fix anything that leaks a hostname, username or password, and confirm `config.py` and `*.der` are not tracked
+- [x] T013 [US3] In `README.md`, update the configuration table (add `MQTT_PORT`, `MQTT_CA_FILE`, point to `config.example.py`), replace the topic examples with the real values `sensors/air-sensors` and `devices/air-sensors`, and document `calc.py`, `tests/` and the `.der` file in the file table
+- [x] T014 [US3] In `README.md`, add a TLS section: how to get the CA for the chosen broker, the PEM to DER conversion command, the 30-day idle rule of EMQX Cloud Serverless (FR-007)
+- [x] T015 [US3] In `README.md`, add the migration checklist from FR-009 (back up config, create a dedicated user with an ACL limited to this board's topics, copy retained control messages from the old broker, deploy config and CA, verify, re-point Telegraf), and a pointer to `specs/001-broker-migration/quickstart.md` as the manual test checklist plus the host test command
+- [x] T016 [US3] Run the `quickstart.md` step 10 `git grep` and `git status --short`; fix anything that leaks a hostname, username or password, and confirm `config.py` and `*.der` are not tracked
 
 ---
 
@@ -89,8 +89,8 @@ description: "Task list for the broker migration"
 
 **Independent Test**: `quickstart.md` step 8 (unreachable broker for 10 minutes).
 
-- [ ] T017 [US4] In `main.py`, add `connect_with_retry()` that loops: `ensure_clock()`, then connect and subscribe; on any `OSError` or the missing-CA error, print the reason, show it and the wait on the LCD, sleep `calc.retry_delay(attempt)`, increment `attempt`; reset `attempt` to 0 on success. Replace the startup `try/except OSError` that calls `restart()` with it (FR-011)
-- [ ] T018 [US4] In `main.py`, change the main loop `except OSError` branch to call `connect_with_retry()` (rebinding the global `mqtt_client` and resubscribing) instead of `restart()`. `restart()` stays only for the `restart` control command
+- [x] T017 [US4] In `main.py`, add `connect_with_retry()` that loops: `ensure_clock()`, then connect and subscribe; on any `OSError` or the missing-CA error, print the reason, show it and the wait on the LCD, sleep `calc.retry_delay(attempt)`, increment `attempt`; reset `attempt` to 0 on success. Replace the startup `try/except OSError` that calls `restart()` with it (FR-011)
+- [x] T018 [US4] In `main.py`, change the main loop `except OSError` branch to call `connect_with_retry()` (rebinding the global `mqtt_client` and resubscribing) instead of `restart()`. `restart()` stays only for the `restart` control command
 
 ---
 
