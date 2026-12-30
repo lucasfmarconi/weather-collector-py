@@ -1,2 +1,9 @@
 config.py
 umqtt/simple.py
+
+# CA certificates and keys for the broker
+*.der
+*.crt
+*.pem
+
+__pycache__/
