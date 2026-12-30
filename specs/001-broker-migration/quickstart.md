@@ -34,7 +34,7 @@ Expect `config.py`, `boot.py`, `main.py`, `calc.py`, the `lcd/` files and the `.
 
 ## 3. Last will (AC-2)
 
-Pull the board's power. The status topic changes to `ESP32 board abruptly disconnected` (immediately on connection loss, or after the broker notices the dead connection).
+Keep a subscription open on `sensors/air-sensors/status`, then pull the board's power. The broker drops the silent client after about 90 s (1.5 x the 60 s keepalive) and the status topic changes to `ESP32 board abruptly disconnected` (retained). Wait up to 2 minutes. Without a keepalive the will would never be published, because the broker would not notice the dead connection.
 
 ## 4. Control message (AC-4, SC-006)
 

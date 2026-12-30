@@ -43,6 +43,9 @@ DHT11_WAIT_TIME = config.DHT11_WAIT_TIME
 TZ_OFFSET = -3 * 3600  # UTC-3 Brasília / São Paulo
 MQTT_PORT = getattr(config, "MQTT_PORT", 8883)
 MQTT_CA_FILE = getattr(config, "MQTT_CA_FILE", "broker-ca.der")
+# The broker drops a silent client after ~1.5x this and then publishes the last
+# will. 0 would disable that, so a board that loses power would never go offline.
+MQTT_KEEPALIVE = 60
 # endregion
 
 def blink_led():
@@ -157,6 +160,7 @@ def connect_to_mqtt_broker():
         config.MQTT_CLIENT_ID,
         config.MQTT_SERVER,
         port=MQTT_PORT,
+        keepalive=MQTT_KEEPALIVE,
         user=config.MQTT_USER,
         password=config.MQTT_PASS,
         ssl=ssl_context,
@@ -200,6 +204,20 @@ def connect_with_retry():
             print("MQTT connect failed:", e, "- retrying in", delay, "s")
             lcd_write_fullpage("MQTT failed", "Retry in {}s".format(delay))
             time.sleep(delay)
+
+
+def sleep_with_ping(seconds):
+    """Sleep, pinging the broker at least every 30 s so it keeps the session.
+
+    Each ping is paired with a check_msg() call so the PINGRESP is read and the
+    socket buffer does not fill up.
+    """
+    while seconds > 0:
+        step = min(seconds, 30)
+        time.sleep(step)
+        seconds -= step
+        mqtt_client.ping()
+        mqtt_client.check_msg()
 
 
 def restart():
@@ -268,7 +286,7 @@ while True:
             print("Received pending message during startup:", received_message)
         blink_led()
         read_dht11()
-        time.sleep(config.LOOP_TIME)
+        sleep_with_ping(config.LOOP_TIME)
     except OSError as e:
         print("Lost MQTT connection:", e)
         try:

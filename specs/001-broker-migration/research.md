@@ -29,7 +29,7 @@ All technical unknowns were resolved before planning; nothing is marked NEEDS CL
 ## R5 — Reconnect behaviour
 
 - **Decision**: in-place reconnect loop with delays 5, 15, 60, 120, 300 s (last value repeats), from `calc.retry_delay(attempt)`. `machine.reset()` is no longer used for connection errors.
-- **Rationale**: removes the 10 s reboot loop (NFR-3 / FR-011), keeps the LCD showing the last reading, and recovers by itself. This is the minimum needed now; keepalive, watchdog and a reset-after-N policy are IMP-3 to IMP-5 in feature 002.
+- **Rationale**: removes the 10 s reboot loop (NFR-3 / FR-011), keeps the LCD showing the last reading, and recovers by itself. This is the minimum needed now; a watchdog and a reset-after-N policy are IMP-3 and IMP-5 in feature 002. The 60 s keepalive was pulled forward from IMP-4: with `keepalive=0` (the `umqtt.simple` default) the broker never times out a board that lost power, so the last will is never published (found on the bench, 2026-12-30). The broker drops a silent client after about 1.5 x the keepalive, and the loop pings at least every 30 s.
 - **Alternatives considered**: only lengthening the sleep before `machine.reset()` (rejected: still reboots, loses LCD state, and reboot plus NTP plus TLS is heavier than a retry); full IMP-3 now (rejected: scope creep against a 2-day deadline).
 
 ## R6 — Config keys and defaults

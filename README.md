@@ -62,6 +62,8 @@ The board verifies the broker's certificate and never connects without doing so.
 
 When the broker cannot be reached (or the certificate check fails), the board keeps running and retries after 5, 15, 60, 120 and then every 300 seconds, instead of rebooting. It connects again by itself once the broker is back. The board only resets itself for the `restart` control command.
 
+The connection uses a 60 s keepalive, and the main loop pings the broker at least every 30 s. If the board loses power, the broker notices after about 90 s and publishes the last-will message on `<MQTT_TOPIC_PUB>/status`.
+
 ## Usage
 
 1. Wire the sensor, LCD and LED as described in [Wiring / Pinout](#wiring--pinout).
