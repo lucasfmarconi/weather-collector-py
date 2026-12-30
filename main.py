@@ -60,15 +60,17 @@ def read_dht11():
         dht_pin.measure()
         temperature = dht_pin.temperature()
         humidity = dht_pin.humidity()
-
-        publish_temperature(temperature)
-        publish_humidity(humidity)
-
-        publish_last_read()
-        lcd_write_sensor_data(temperature, humidity)
-        print("Temperature: {}°C, Humidity: {}%".format(temperature, humidity))
     except OSError as e:
         print("Failed to read DHT sensor:", e)
+        return
+
+    # Publish errors are not caught here: the main loop reconnects on OSError
+    publish_temperature(temperature)
+    publish_humidity(humidity)
+
+    publish_last_read()
+    lcd_write_sensor_data(temperature, humidity)
+    print("Temperature: {}°C, Humidity: {}%".format(temperature, humidity))
 
 # endregion
 
@@ -175,6 +177,31 @@ def connect_to_mqtt_broker():
     return mqtt_client
 
 
+def connect_with_retry():
+    """Connect and subscribe, retrying with growing delays until it works.
+
+    Never resets the board: an unreachable broker or a bad certificate should
+    not turn into a reboot loop (see calc.retry_delay for the schedule).
+    """
+    global mqtt_client
+    attempt = 0
+    while True:
+        try:
+            if not ensure_clock():
+                raise OSError("clock not set")
+            lcd_clear_and_write("Connecting to MQTT...")
+            mqtt_client = connect_to_mqtt_broker()
+            subscribe_to_machine_control_topic()
+            lcd_write_fullpage("MQTT Connected!", "Station init...")
+            return
+        except (OSError, ValueError) as e:
+            delay = calc.retry_delay(attempt)
+            attempt += 1
+            print("MQTT connect failed:", e, "- retrying in", delay, "s")
+            lcd_write_fullpage("MQTT failed", "Retry in {}s".format(delay))
+            time.sleep(delay)
+
+
 def restart():
     time.sleep(10)
     print("Restarting machine...")
@@ -229,17 +256,8 @@ def lcd_write_fullpage(line1, line2):
     lcd.blink_cursor_on()
 
 
-try:
-    print("\nStarting MQTT Client...")
-    if not ensure_clock():
-        raise OSError("clock not set")
-    lcd_clear_and_write("Connecting to MQTT...")
-    mqtt_client = connect_to_mqtt_broker()
-    lcd_write_fullpage("MQTT Connected!", "Station init...")
-    subscribe_to_machine_control_topic()
-except OSError as e:
-    print("Failed to connect to MQTT broker")
-    restart()
+print("\nStarting MQTT Client...")
+connect_with_retry()
 
 # endregion
 while True:
@@ -252,4 +270,9 @@ while True:
         read_dht11()
         time.sleep(config.LOOP_TIME)
     except OSError as e:
-        restart()
+        print("Lost MQTT connection:", e)
+        try:
+            mqtt_client.disconnect()
+        except Exception:
+            pass
+        connect_with_retry()
