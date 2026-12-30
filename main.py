@@ -3,6 +3,8 @@ import machine
 import time
 import dht
 import config
+import calc
+import ntptime
 from umqtt.simple import MQTTClient
 import ssl
 from machine import Pin, SoftI2C
@@ -39,6 +41,8 @@ dht_pin = dht.DHT11(machine.Pin(17))
 LOOP_TIME = config.LOOP_TIME
 DHT11_WAIT_TIME = config.DHT11_WAIT_TIME
 TZ_OFFSET = -3 * 3600  # UTC-3 Brasília / São Paulo
+MQTT_PORT = getattr(config, "MQTT_PORT", 8883)
+MQTT_CA_FILE = getattr(config, "MQTT_CA_FILE", "emqxsl-ca.der")
 # endregion
 
 def blink_led():
@@ -122,13 +126,35 @@ def update_dht_read_time(msg):
     print("Changed loop time to:", config.DHT11_WAIT_TIME)
 
 
+def ensure_clock():
+    """Return True once the clock is set, trying one NTP sync if it is not.
+
+    The broker certificate dates are checked against the clock, so the board
+    must not start TLS while it still reports the year 2000.
+    """
+    if calc.clock_is_set(time.gmtime()[0]):
+        return True
+    lcd_clear_and_write("Syncing clock...")
+    try:
+        ntptime.settime()
+    except Exception as e:
+        print("NTP sync failed:", e)
+    return calc.clock_is_set(time.gmtime()[0])
+
+
 def connect_to_mqtt_broker():
     ssl_context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-    ssl_context.verify_mode = ssl.CERT_NONE
+    try:
+        with open(MQTT_CA_FILE, "rb") as ca_file:
+            ssl_context.load_verify_locations(cadata=ca_file.read())
+    except OSError:
+        raise OSError("CA file missing or unreadable: " + MQTT_CA_FILE)
+    ssl_context.verify_mode = ssl.CERT_REQUIRED  # never fall back to CERT_NONE
 
     mqtt_client = MQTTClient(
         config.MQTT_CLIENT_ID,
         config.MQTT_SERVER,
+        port=MQTT_PORT,
         user=config.MQTT_USER,
         password=config.MQTT_PASS,
         ssl=ssl_context,
@@ -205,6 +231,8 @@ def lcd_write_fullpage(line1, line2):
 
 try:
     print("\nStarting MQTT Client...")
+    if not ensure_clock():
+        raise OSError("clock not set")
     lcd_clear_and_write("Connecting to MQTT...")
     mqtt_client = connect_to_mqtt_broker()
     lcd_write_fullpage("MQTT Connected!", "Station init...")

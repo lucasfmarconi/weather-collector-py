@@ -33,5 +33,19 @@ def connect_wlan():
 connect_wlan()
 
 import ntptime
-ntptime.settime()
-print("Time synced:", time.gmtime())
+
+
+def sync_time(attempts=5, delay=3):
+    for attempt in range(1, attempts + 1):
+        try:
+            ntptime.settime()
+            print("Time synced:", time.gmtime())
+            return True
+        except Exception as e:
+            print("NTP sync failed ({}/{}): {}".format(attempt, attempts, e))
+            time.sleep(delay)
+    print("Time not synced; main.py retries before connecting")
+    return False
+
+
+sync_time()
